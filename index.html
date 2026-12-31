@@ -145,7 +145,7 @@ function start(){msg('');var n=names();if(!n.length){msg('祝福为空，请先�
  a.y=32+(row+.5)*(H-64)/rows+rnd(-7,7);clampPos(a)})}
  hist=[];renderHist();paused=false;$('pop').hidden=true;caughtAnim=null;updCount()}
 
-function update(dt){var mode=$('difficulty').value;var sp=(parseFloat($('speed').value)||1)*(W<520?({easy:.85,fun:1.02,hard:1.35}[mode]):1);
+function update(dt){var mode=$('difficulty').value;var sp=(parseFloat($('speed').value)||1)*(W<520?({easy:.72,fun:.85,hard:1.35}[mode]):1);
  sheep.forEach(function(s){
   s.turn-=dt;if(s.turn<=0){s.turn=rnd(1,3);var a=Math.atan2(s.vy,s.vx)+rnd(-1.2,1.2);var v=rnd(.3,.9);s.vx=Math.cos(a)*v;s.vy=Math.sin(a)*v}
   var tx=s.vx,ty=s.vy;
@@ -196,7 +196,7 @@ function draw(){ctx.clearRect(0,0,W,H);drawPen();
 function loop(ts){var dt=Math.min(.05,(ts-(last||ts))/1000);last=ts;if(!paused)update(dt);draw();requestAnimationFrame(loop)}
 
 function pos(e){var r=cv.getBoundingClientRect();var p=e.touches&&e.touches[0]?e.touches[0]:e;return{x:p.clientX-r.left,y:p.clientY-r.top}}
-function tryCatch(p){if(paused)return;var best=null,bd=W<520?({easy:35,fun:27,hard:14}[$('difficulty').value]):34;sheep.forEach(function(s){var d=Math.hypot(s.x-p.x,s.y-p.y);if(d<bd){bd=d;best=s}});
+function tryCatch(p){if(paused)return;var best=null,bd=W<520?({easy:48,fun:39,hard:14}[$('difficulty').value]):34;sheep.forEach(function(s){var d=Math.hypot(s.x-p.x,s.y-p.y);if(d<bd){bd=d;best=s}});
  if(!best)return;
  sheep.splice(sheep.indexOf(best),1);caughtAnim={s:best,t:0};
  for(var i=0;i<40;i++)particles.push({x:best.x,y:best.y,vx:rnd(-4,4),vy:rnd(-6,-1),life:rnd(.6,1.3),c:['#ff5a5a','#ffd34d','#4da3ff','#7ee06a','#ff8ad8'][i%5]});
@@ -209,18 +209,33 @@ function renderHist(){var u=$('hist');u.innerHTML='';hist.forEach(function(n,i){
 cv.addEventListener('mousemove',function(e){var p=pos(e);mouse.x=p.x;mouse.y=p.y;mouse.in=true});
 cv.addEventListener('mouseleave',function(){mouse.in=false});
 cv.addEventListener('mousedown',function(e){if(window.matchMedia('(pointer: coarse)').matches||Date.now()-lastTouchAt<1800)return;tryCatch(pos(e))});
-// Mobile gameplay: aim with a held finger; the sheep flee the net. Catch only on release.
+// Mobile: drag the net across a sheep. A tap alone never catches.
 var touchAim=null,lastTouchAt=0;
 cv.addEventListener('touchstart',function(e){e.preventDefault();lastTouchAt=Date.now();if(paused||!e.touches.length)return;
- var p=pos(e);mouse.x=p.x;mouse.y=p.y;mouse.in=true;touchAim={time:performance.now(),x:p.x,y:p.y};
- msg('🥅 按住并追踪小羊，至少0.8秒后松手撒网！')},{passive:false});
-cv.addEventListener('touchmove',function(e){e.preventDefault();if(!touchAim)return;
- var p=pos(e);mouse.x=p.x;mouse.y=p.y;touchAim.x=p.x;touchAim.y=p.y},{passive:false});
+ var p=pos(e);mouse.x=p.x;mouse.y=p.y;mouse.in=true;
+ touchAim={startX:p.x,startY:p.y,lastX:p.x,lastY:p.y,distance:0};
+ msg('🥅 按住并滑动捕网，扫过小羊就能抓住！轻点不会抓中。');
+},{passive:false});
+cv.addEventListener('touchmove',function(e){e.preventDefault();if(!touchAim||!e.touches.length)return;
+ var p=pos(e),a=touchAim;
+ a.distance+=Math.hypot(p.x-a.lastX,p.y-a.lastY);
+ a.lastX=p.x;a.lastY=p.y;mouse.x=p.x;mouse.y=p.y;
+ if(a.distance<22||paused)return;
+ // Check the whole swipe segment so quick finger movement does not miss a sheep.
+ var radius={easy:47,fun:37,hard:23}[$('difficulty').value]||37;
+ var hit=null,dist=radius,dx=p.x-a.startX,dy=p.y-a.startY;
+ sheep.forEach(function(sh){var vx=p.x-a.startX,vy=p.y-a.startY;
+ var t=Math.max(0,Math.min(1,((sh.x-a.startX)*vx+(sh.y-a.startY)*vy)/(vx*vx+vy*vy||1)));
+ var d=Math.hypot(sh.x-(a.startX+t*vx),sh.y-(a.startY+t*vy));
+ if(d<dist){dist=d;hit=sh}
+ });
+ if(hit){touchAim=null;mouse.in=false;tryCatch({x:hit.x,y:hit.y})}
+ else {a.startX=p.x;a.startY=p.y}
+},{passive:false});
 cv.addEventListener('touchend',function(e){e.preventDefault();lastTouchAt=Date.now();if(!touchAim)return;
- var aim=touchAim;touchAim=null;mouse.in=false;
- if(performance.now()-aim.time<({easy:200,fun:350,hard:800}[$('difficulty').value])){msg('💨 撒网太快啦！按住稍作瞄准再松手。');return}
- var before=hist.length;tryCatch({x:aim.x,y:aim.y});
- if(hist.length===before)msg('💨 小羊躲开啦！下次追准一点再松手。')},{passive:false});
+ var moved=touchAim.distance;touchAim=null;mouse.in=false;
+ msg(moved<22?'🥅 请按住拖动捕网，轻点不会抓中。':'💨 没扫到小羊，再试一次！');
+},{passive:false});
 cv.addEventListener('touchcancel',function(){touchAim=null;mouse.in=false});
 $('popOk').addEventListener('click',function(){$('pop').hidden=true;caughtAnim=null;paused=false});
 $('start').addEventListener('click',start);
