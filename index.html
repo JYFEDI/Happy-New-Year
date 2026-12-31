@@ -68,7 +68,14 @@ canvas{display:block;width:100%;height:clamp(300px,65dvh,650px);border-radius:12
 祥云瑞气，福满人间
 羊羊得意，喜乐无忧
 鸿运当头，精彩不断
-年年有余，岁岁欢欣</textarea>
+年年有余，岁岁欢欣
+福满乾坤，喜迎新春
+紫气东来，瑞气盈门
+春回大地，万象更新
+阖家团圆，幸福美满
+好运启航，前路生辉
+心有所愿，皆能如愿
+新岁安康，福泽绵长</textarea>
 <div class="row stat" id="count"></div>
 <div class="row"><label for="prizes" style="margin:0">中奖羊数量</label><select id="prizes" style="width:90px"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option><option>8</option><option>10</option></select></div>
 <div class="row" style="display:block"><label for="speed">小羊速度</label>
@@ -82,7 +89,7 @@ canvas{display:block;width:100%;height:clamp(300px,65dvh,650px);border-radius:12
 <div class="card pen">
 <canvas id="cv" aria-label="羊圈，移动鼠标并点击抓小羊"></canvas>
 <div class="pop" id="pop" hidden><div class="popbox" role="dialog" aria-live="assertive"><div class="festive-top"><span class="lantern">🏮</span><span class="zf-wish">ZF IT祝您</span><span class="lantern">🏮</span></div><div class="festive-sub">✨ 新春快乐 · 鸿运当头 ✨</div><div class="t1">羊年好运揭晓</div><div class="big" id="popName"></div><div class="festive-bottom">🧧 福运满满 · 喜气洋洋 · 万事顺意 🧧</div><button id="popOk">继续抓羊</button></div></div>
-<div class="tip">中国风小羊视觉由 Microsoft Copilot 生成。<br>玩法：电脑点击抓羊；iPhone上<b>按住屏幕移动捕网追羊，至少0.55秒后松手撒网</b>。小羊会躲着你跑哦！手机上小羊会缩小并分散排列，方便抓取。每只羊身上都有蓝色 ZF 标识，带着一条祝福，少数幸运羊藏有大奖！抓到才会揭晓。</div>
+<div class="tip">中国风小羊视觉由 Microsoft Copilot 生成。<br>玩法：电脑点击抓羊；iPhone上<b>按住屏幕移动捕网追羊，至少0.8秒后松手撒网</b>。小羊会躲着你跑哦！手机上小羊会缩小并分散排列，方便抓取。每只羊身上都有蓝色 ZF 标识，带着一条祝福，少数幸运羊藏有大奖！抓到才会揭晓。</div>
 </div></div></div>
 <script>
 (function(){
@@ -108,7 +115,7 @@ function start(){msg('');var n=names();if(!n.length){msg('祝福为空，请先�
  a.y=32+(row+.5)*(H-64)/rows+rnd(-7,7);clampPos(a)})}
  hist=[];renderHist();paused=false;$('pop').hidden=true;caughtAnim=null;updCount()}
 
-function update(dt){var sp=(parseFloat($('speed').value)||1)*(W<520?1.22:1);
+function update(dt){var sp=(parseFloat($('speed').value)||1)*(W<520?1.35:1);
  sheep.forEach(function(s){
   s.turn-=dt;if(s.turn<=0){s.turn=rnd(1,3);var a=Math.atan2(s.vy,s.vx)+rnd(-1.2,1.2);var v=rnd(.3,.9);s.vx=Math.cos(a)*v;s.vy=Math.sin(a)*v}
   var tx=s.vx,ty=s.vy;
@@ -164,7 +171,7 @@ function draw(){ctx.clearRect(0,0,W,H);drawPen();
 function loop(ts){var dt=Math.min(.05,(ts-(last||ts))/1000);last=ts;if(!paused)update(dt);draw();requestAnimationFrame(loop)}
 
 function pos(e){var r=cv.getBoundingClientRect();var p=e.touches&&e.touches[0]?e.touches[0]:e;return{x:p.clientX-r.left,y:p.clientY-r.top}}
-function tryCatch(p){if(paused)return;var best=null,bd=W<520?19:34;sheep.forEach(function(s){var d=Math.hypot(s.x-p.x,s.y-p.y);if(d<bd){bd=d;best=s}});
+function tryCatch(p){if(paused)return;var best=null,bd=W<520?14:34;sheep.forEach(function(s){var d=Math.hypot(s.x-p.x,s.y-p.y);if(d<bd){bd=d;best=s}});
  if(!best)return;
  sheep.splice(sheep.indexOf(best),1);caughtAnim={s:best,t:0};
  for(var i=0;i<40;i++)particles.push({x:best.x,y:best.y,vx:rnd(-4,4),vy:rnd(-6,-1),life:rnd(.6,1.3),c:['#ff5a5a','#ffd34d','#4da3ff','#7ee06a','#ff8ad8'][i%5]});
@@ -176,17 +183,17 @@ function renderHist(){var u=$('hist');u.innerHTML='';hist.forEach(function(n,i){
 
 cv.addEventListener('mousemove',function(e){var p=pos(e);mouse.x=p.x;mouse.y=p.y;mouse.in=true});
 cv.addEventListener('mouseleave',function(){mouse.in=false});
-cv.addEventListener('mousedown',function(e){tryCatch(pos(e))});
+cv.addEventListener('mousedown',function(e){if(window.matchMedia('(pointer: coarse)').matches||Date.now()-lastTouchAt<1800)return;tryCatch(pos(e))});
 // Mobile gameplay: aim with a held finger; the sheep flee the net. Catch only on release.
-var touchAim=null;
-cv.addEventListener('touchstart',function(e){e.preventDefault();if(paused||!e.touches.length)return;
+var touchAim=null,lastTouchAt=0;
+cv.addEventListener('touchstart',function(e){e.preventDefault();lastTouchAt=Date.now();if(paused||!e.touches.length)return;
  var p=pos(e);mouse.x=p.x;mouse.y=p.y;mouse.in=true;touchAim={time:performance.now(),x:p.x,y:p.y};
- msg('🥅 按住并追踪小羊，至少半秒后松手撒网！')},{passive:false});
+ msg('🥅 按住并追踪小羊，至少0.8秒后松手撒网！')},{passive:false});
 cv.addEventListener('touchmove',function(e){e.preventDefault();if(!touchAim)return;
  var p=pos(e);mouse.x=p.x;mouse.y=p.y;touchAim.x=p.x;touchAim.y=p.y},{passive:false});
-cv.addEventListener('touchend',function(e){e.preventDefault();if(!touchAim)return;
+cv.addEventListener('touchend',function(e){e.preventDefault();lastTouchAt=Date.now();if(!touchAim)return;
  var aim=touchAim;touchAim=null;mouse.in=false;
- if(performance.now()-aim.time<550){msg('💨 撒网太快啦！按住瞄准至少0.55秒再松手。');return}
+ if(performance.now()-aim.time<800){msg('💨 撒网太快啦！按住瞄准至少0.8秒再松手。');return}
  var before=hist.length;tryCatch({x:aim.x,y:aim.y});
  if(hist.length===before)msg('💨 小羊躲开啦！下次追准一点再松手。')},{passive:false});
 cv.addEventListener('touchcancel',function(){touchAim=null;mouse.in=false});
