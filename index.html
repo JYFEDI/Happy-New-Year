@@ -48,7 +48,7 @@ canvas{display:block;width:100%;height:clamp(300px,65dvh,650px);border-radius:12
 <h1>ZF 2027开门红暨新年欢乐游园会</h1>
 <div class="grid">
 <div class="card">
-<label for="names">羊年吉祥祝福（每行一条，或用逗号分隔）</label>
+<label for="names">羊年吉祥祝福（每行一条，句内逗号不会拆分）</label>
 <textarea id="names">三羊开泰，福运自来
 喜气洋洋，万事顺意
 羊年大吉，心想事成
@@ -99,7 +99,7 @@ var cv=$('cv'),ctx=cv.getContext('2d');
 var W=0,H=0,DPR=1,FENCE=22;
 var sheep=[],hist=[],mouse={x:-999,y:-999,in:false},paused=false,particles=[],caughtAnim=null,last=0;
 
-function names(){var seen={};return $('names').value.split(/[\n,，]+/).map(function(x){return x.trim()}).filter(function(x){if(!x||seen[x])return false;seen[x]=1;return true})}
+function names(){var seen={};return $('names').value.split(/\r?\n+/).map(function(x){return x.trim()}).filter(function(x){if(!x||seen[x])return false;seen[x]=1;return true})}
 function msg(t){$('msg').textContent=t||''}
 function updCount(){$('count').textContent='祝福 '+names().length+' 条 · 圈里还有 '+sheep.length+' 只羊 · 本轮已中奖 '+hist.filter(function(h){return h.prize}).length+' 次'}
 function resize(){DPR=window.devicePixelRatio||1;var r=cv.getBoundingClientRect();W=Math.max(200,r.width);H=Math.max(200,r.height);cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);sheep.forEach(clampPos)}
