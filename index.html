@@ -20,7 +20,7 @@ ul{margin:6px 0 0;padding-left:22px;max-height:200px;overflow:auto;font-size:14p
 .msg{color:#d33;font-size:13px;min-height:18px;margin-top:6px}
 .pen{position:relative}
 canvas{display:block;width:100%;height:clamp(300px,65dvh,650px);border-radius:12px;cursor:none;touch-action:none}
-@media(max-width:600px){.wrap{padding:8px 7px}h1{font-size:clamp(19px,5vw,26px);margin:3px 0 9px;text-align:center}.card{padding:8px;border-radius:10px}canvas{height:clamp(300px,66dvh,550px);border-radius:8px}.popbox{width:min(92%,440px);padding:22px 14px}.popbox .big{font-size:clamp(30px,9vw,56px);padding:12px 8px}button,select{min-height:42px}.tip{line-height:1.6}}
+@media(max-width:600px){.wrap{padding:8px 7px}h1{font-size:clamp(19px,5vw,26px);margin:3px 0 9px;text-align:center}.card{padding:8px;border-radius:10px}canvas{height:clamp(460px,78dvh,820px);border-radius:8px}.popbox{width:min(92%,440px);padding:22px 14px}.popbox .big{font-size:clamp(30px,9vw,56px);padding:12px 8px}button,select{min-height:42px}.tip{line-height:1.6}}
 .pop{position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55)}
 .pop[hidden]{display:none}
 .popbox{background:var(--card);border-radius:24px;padding:clamp(24px,5vw,56px) clamp(24px,6vw,80px);width:min(80%,720px);box-sizing:border-box;text-align:center;box-shadow:0 16px 60px rgba(0,0,0,.4);border:4px solid #ffd34d;animation:bounce .45s ease}
@@ -82,7 +82,7 @@ canvas{display:block;width:100%;height:clamp(300px,65dvh,650px);border-radius:12
 <div class="card pen">
 <canvas id="cv" aria-label="羊圈，移动鼠标并点击抓小羊"></canvas>
 <div class="pop" id="pop" hidden><div class="popbox" role="dialog" aria-live="assertive"><div class="festive-top"><span class="lantern">🏮</span><span class="zf-wish">ZF IT祝您</span><span class="lantern">🏮</span></div><div class="festive-sub">✨ 新春快乐 · 鸿运当头 ✨</div><div class="t1">羊年好运揭晓</div><div class="big" id="popName"></div><div class="festive-bottom">🧧 福运满满 · 喜气洋洋 · 万事顺意 🧧</div><button id="popOk">继续抓羊</button></div></div>
-<div class="tip">中国风小羊视觉由 Microsoft Copilot 生成。<br>玩法：移动鼠标（或手指）靠近小羊，<b>点击</b>就能抓住它。小羊会躲着你跑哦！每只羊身上都有蓝色 ZF 标识，带着一条祝福，少数幸运羊藏有大奖！抓到才会揭晓。</div>
+<div class="tip">中国风小羊视觉由 Microsoft Copilot 生成。<br>玩法：电脑点击抓羊；iPhone上<b>按住屏幕移动捕网追羊，至少0.55秒后松手撒网</b>。小羊会躲着你跑哦！手机上小羊会缩小并分散排列，方便抓取。每只羊身上都有蓝色 ZF 标识，带着一条祝福，少数幸运羊藏有大奖！抓到才会揭晓。</div>
 </div></div></div>
 <script>
 (function(){
@@ -97,18 +97,24 @@ function msg(t){$('msg').textContent=t||''}
 function updCount(){$('count').textContent='祝福 '+names().length+' 条 · 圈里还有 '+sheep.length+' 只羊 · 本轮已中奖 '+hist.filter(function(h){return h.prize}).length+' 次'}
 function resize(){DPR=window.devicePixelRatio||1;var r=cv.getBoundingClientRect();W=Math.max(200,r.width);H=Math.max(200,r.height);cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);sheep.forEach(clampPos)}
 function rnd(a,b){return a+Math.random()*(b-a)}
-function makeSheep(name,prize){var a=rnd(0,Math.PI*2);return{x:rnd(FENCE+40,W-FENCE-40),y:rnd(FENCE+40,H-FENCE-40),vx:Math.cos(a)*.6,vy:Math.sin(a)*.6,name:name,prize:!!prize,ph:rnd(0,6),turn:rnd(1,3),scale:rnd(.85,1.1),hue:rnd(0,1)}}
+function makeSheep(name,prize){var a=rnd(0,Math.PI*2);return{x:rnd(FENCE+40,W-FENCE-40),y:rnd(FENCE+40,H-FENCE-40),vx:Math.cos(a)*.6,vy:Math.sin(a)*.6,name:name,prize:!!prize,ph:rnd(0,6),turn:rnd(1,3),scale:rnd(.86,1.04)*(W<520?.72:1),hue:rnd(0,1)}}
 function clampPos(s){var m=FENCE+26;if(s.x<m){s.x=m;s.vx=Math.abs(s.vx)}if(s.x>W-m){s.x=W-m;s.vx=-Math.abs(s.vx)}if(s.y<m){s.y=m;s.vy=Math.abs(s.vy)}if(s.y>H-m){s.y=H-m;s.vy=-Math.abs(s.vy)}}
 function start(){msg('');var n=names();if(!n.length){msg('祝福为空，请先填写羊年祝福。');return}
- resize();var k=Math.min(n.length,parseInt($('prizes').value,10)||3);var flags=n.map(function(_,i){return i<k});for(var i=flags.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),v=flags[i];flags[i]=flags[j];flags[j]=v}sheep=n.map(function(x,i){return makeSheep(x,flags[i])});hist=[];renderHist();paused=false;$('pop').hidden=true;caughtAnim=null;updCount()}
+ resize();var k=Math.min(n.length,parseInt($('prizes').value,10)||3);var flags=n.map(function(_,i){return i<k});for(var i=flags.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),v=flags[i];flags[i]=flags[j];flags[j]=v}sheep=n.map(function(x,i){return makeSheep(x,flags[i])});
+ // On narrow screens, spread sheep across staggered rows instead of random clusters.
+ if(W<520){var cols=Math.max(3,Math.floor((W-36)/62)),rows=Math.ceil(sheep.length/cols);
+ sheep.forEach(function(a,i){var col=i%cols,row=Math.floor(i/cols);
+ a.x=30+(col+.5)*(W-60)/cols+rnd(-6,6);
+ a.y=32+(row+.5)*(H-64)/rows+rnd(-7,7);clampPos(a)})}
+ hist=[];renderHist();paused=false;$('pop').hidden=true;caughtAnim=null;updCount()}
 
-function update(dt){var sp=parseFloat($('speed').value)||1;
+function update(dt){var sp=(parseFloat($('speed').value)||1)*(W<520?1.22:1);
  sheep.forEach(function(s){
   s.turn-=dt;if(s.turn<=0){s.turn=rnd(1,3);var a=Math.atan2(s.vy,s.vx)+rnd(-1.2,1.2);var v=rnd(.3,.9);s.vx=Math.cos(a)*v;s.vy=Math.sin(a)*v}
   var tx=s.vx,ty=s.vy;
   if(mouse.in){var dx=s.x-mouse.x,dy=s.y-mouse.y,d=Math.hypot(dx,dy);if(d<140&&d>0.1){var f=(140-d)/140*3.2;tx+=dx/d*f;ty+=dy/d*f}}
   // separation
-  sheep.forEach(function(o){if(o===s)return;var dx=s.x-o.x,dy=s.y-o.y,d=Math.hypot(dx,dy);if(d<46&&d>0.1){tx+=dx/d*.6;ty+=dy/d*.6}});
+  sheep.forEach(function(o){if(o===s)return;var dx=s.x-o.x,dy=s.y-o.y,d=Math.hypot(dx,dy);if(d<(W<520?45:52)&&d>0.1){tx+=dx/d*(W<520?1.1:.6);ty+=dy/d*(W<520?1.1:.6)}});
   s.x+=tx*sp*dt*60;s.y+=ty*sp*dt*60;s.ph+=dt*(4+Math.hypot(tx,ty)*4);s.dir=(Math.abs(tx)>.05)?(tx>0?1:-1):(s.dir||1);clampPos(s)});
  particles=particles.filter(function(p){p.x+=p.vx;p.y+=p.vy;p.vy+=.15;p.life-=dt;return p.life>0});
  if(caughtAnim){caughtAnim.t+=dt}
@@ -158,7 +164,7 @@ function draw(){ctx.clearRect(0,0,W,H);drawPen();
 function loop(ts){var dt=Math.min(.05,(ts-(last||ts))/1000);last=ts;if(!paused)update(dt);draw();requestAnimationFrame(loop)}
 
 function pos(e){var r=cv.getBoundingClientRect();var p=e.touches&&e.touches[0]?e.touches[0]:e;return{x:p.clientX-r.left,y:p.clientY-r.top}}
-function tryCatch(p){if(paused)return;var best=null,bd=34;sheep.forEach(function(s){var d=Math.hypot(s.x-p.x,s.y-p.y);if(d<bd){bd=d;best=s}});
+function tryCatch(p){if(paused)return;var best=null,bd=W<520?19:34;sheep.forEach(function(s){var d=Math.hypot(s.x-p.x,s.y-p.y);if(d<bd){bd=d;best=s}});
  if(!best)return;
  sheep.splice(sheep.indexOf(best),1);caughtAnim={s:best,t:0};
  for(var i=0;i<40;i++)particles.push({x:best.x,y:best.y,vx:rnd(-4,4),vy:rnd(-6,-1),life:rnd(.6,1.3),c:['#ff5a5a','#ffd34d','#4da3ff','#7ee06a','#ff8ad8'][i%5]});
@@ -171,8 +177,19 @@ function renderHist(){var u=$('hist');u.innerHTML='';hist.forEach(function(n,i){
 cv.addEventListener('mousemove',function(e){var p=pos(e);mouse.x=p.x;mouse.y=p.y;mouse.in=true});
 cv.addEventListener('mouseleave',function(){mouse.in=false});
 cv.addEventListener('mousedown',function(e){tryCatch(pos(e))});
-cv.addEventListener('touchstart',function(e){e.preventDefault();var p=pos(e);mouse.x=p.x;mouse.y=p.y;mouse.in=true;tryCatch(p)},{passive:false});
-cv.addEventListener('touchmove',function(e){e.preventDefault();var p=pos(e);mouse.x=p.x;mouse.y=p.y},{passive:false});
+// Mobile gameplay: aim with a held finger; the sheep flee the net. Catch only on release.
+var touchAim=null;
+cv.addEventListener('touchstart',function(e){e.preventDefault();if(paused||!e.touches.length)return;
+ var p=pos(e);mouse.x=p.x;mouse.y=p.y;mouse.in=true;touchAim={time:performance.now(),x:p.x,y:p.y};
+ msg('🥅 按住并追踪小羊，至少半秒后松手撒网！')},{passive:false});
+cv.addEventListener('touchmove',function(e){e.preventDefault();if(!touchAim)return;
+ var p=pos(e);mouse.x=p.x;mouse.y=p.y;touchAim.x=p.x;touchAim.y=p.y},{passive:false});
+cv.addEventListener('touchend',function(e){e.preventDefault();if(!touchAim)return;
+ var aim=touchAim;touchAim=null;mouse.in=false;
+ if(performance.now()-aim.time<550){msg('💨 撒网太快啦！按住瞄准至少0.55秒再松手。');return}
+ var before=hist.length;tryCatch({x:aim.x,y:aim.y});
+ if(hist.length===before)msg('💨 小羊躲开啦！下次追准一点再松手。')},{passive:false});
+cv.addEventListener('touchcancel',function(){touchAim=null;mouse.in=false});
 $('popOk').addEventListener('click',function(){$('pop').hidden=true;caughtAnim=null;paused=false});
 $('start').addEventListener('click',start);
 $('names').addEventListener('input',updCount);$('prizes').addEventListener('change',function(){msg('中奖羊数量将在重新开始后生效。')});
